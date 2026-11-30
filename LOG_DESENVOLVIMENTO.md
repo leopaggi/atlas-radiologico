@@ -6363,3 +6363,6 @@ proteção de branch ativa desde 06/11).
 
 ## Userscript 1.6.3 — seta com a ponta em x,y e legenda no canto sup. esq.
 - Medido no DOM do Radiopaedia (casos tornozelo): x,y na escala da imagem original (u = canvas/bitmap, sem "caixa 448"); legenda tem o canto sup. esq. em (x,y); seta = ícone location-arrow com a PONTA em (x,y), direção = rotation. Tamanhos como proporção do lado maior (balão 6,3%, fonte 2,55%, ícone 4,4%).
+
+## Fusão aprovada — Metástase pleural + Metástases pleurais
+- 5º grupo em APPROVED_CLINICAL_MERGES_091C (`metastases-pleurais`): nome final "Metástases pleurais", notas combinadas (padrão + 4 diferenciais). Quem tem imagem permanece (Metástase pleural). Executa pelo botão "Fusões clínicas aprovadas" (exige backup < 2 h; snapshot antes).
