@@ -6373,4 +6373,4 @@ proteção de branch ativa desde 06/11).
 - Clicar no aviso vermelho tenta enviar de novo na hora.
 
 ## Fusões aprovadas — 4 grupos de duplicadas (revisões do usuário)
-- Fibrose/Pneumonite actínica → "Fibrose actínica pulmonar"; Pneumocistose + Pneumonia por Pneumocystis jirovecii → "Pneumonia por Pneumocystis jirovecii"; Corpo estranho de via aérea + endobrônquico + aspiração pediátrica → "Corpo estranho de via aérea"; Cisto do segundo arco branquial + Cisto branquial de segunda fenda → "Cisto branquial de segunda fenda". Execução pelo botão "Fusões clínicas aprovadas" (backup < 2 h + snapshot).
+- Pneumonite + Fibrose actínica → "Pneumopatia actínica"; Pneumocistose + Pneumonia por Pneumocystis jirovecii → "Pneumonia por Pneumocystis jirovecii"; Corpo estranho de via aérea + endobrônquico + aspiração pediátrica → "Corpo estranho de via aérea"; Cisto do segundo arco branquial + Cisto branquial de segunda fenda → "Cisto branquial de segunda fenda". Execução pelo botão "Fusões clínicas aprovadas" (backup < 2 h + snapshot).
