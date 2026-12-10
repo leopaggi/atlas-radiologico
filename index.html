@@ -2394,6 +2394,10 @@ function setSyncStatus(ok, detail){
   el.style.display = 'block';
   el.className = 'sync-status sync-status-error';
   el.textContent = '? ' + (detail || 'falha ao sincronizar com a nuvem');
+  // Clique no aviso = tentar enviar de novo agora (antes só reenviava ao reconectar/F5).
+  el.style.cursor = 'pointer';
+  el.title = 'Clique para tentar enviar à nuvem agora';
+  el.onclick = ()=>{ try{ if(typeof pushToFirebaseNow === 'function' && !fbSyncing) pushToFirebaseNow(); }catch(_e){} };
 }
 function syncFailureStatus(e){
   // Mensagem de falha de sync para a UI (curta); o detalhe técnico completo
@@ -3637,6 +3641,16 @@ async function pushToFirebaseNow(){
    ficava salva só localmente até a PRÓXIMA edição/F5 empurrar por acaso — o
    usuário não tinha como saber que precisava agir. Sem efeito quando não há
    falha pendente (idempotente); respeita o mesmo bloqueio de bootstrap. */
+/* Retry periódico: com aviso de falha ativo (syncPushPending), tenta reenviar a cada 60 s
+   enquanto a aba está visível e nenhuma reconciliação está rodando. Para sozinho no 1º sucesso. */
+if(typeof window !== 'undefined' && typeof setInterval === 'function'){
+  setInterval(()=>{
+    try{
+      if(syncPushPending && appStateReady && !deviceBootstrapPending && !fbSyncing && fbDb
+         && (typeof document === 'undefined' || document.visibilityState !== 'hidden')) pushToFirebaseNow();
+    }catch(_e){}
+  }, 60000);
+}
 if(typeof window !== 'undefined' && typeof window.addEventListener === 'function'){
   window.addEventListener('online', ()=>{
     if(syncPushPending && appStateReady && !deviceBootstrapPending) pushToFirebaseNow();
@@ -19175,7 +19189,7 @@ function openForm(id, opts){
         setSyncStatus(false, 'não foi possível confirmar a nuvem antes de enviar — ficou salvo só neste dispositivo.');
         cloudOk = false;
       }else{
-        cloudOk = await withFirebaseTimeout(writeShardedStateSerialized(6000), 25000, 'salvar lesão').catch(e=>{
+        cloudOk = await withFirebaseTimeout(writeShardedStateSerialized(15000), 30000, 'salvar lesão').catch(e=>{
           console.error('Firebase push falhou ao salvar lesão (ficou salvo só localmente por enquanto).', e);
           setSyncStatus(false, syncFailureStatus(e));
           return false;

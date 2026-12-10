@@ -641,9 +641,9 @@ test('fluxos criticos sao localizados estaticamente no index.html', () => {
   // +2 nas 3 primeiras e +27 no importHandler (2026-11-14, ✕ da busca e atalho "limpar filtros"):
   // CSS do ✕ (2 linhas, antes das âncoras) e helpers countActiveFilters/clearAllFilters + ligações
   // da busca/detalhe (entre loadData e o importHandler) — só código de visualização.
-  assert.equal(recovery.line, 12462);
-  assert.equal(brokenArtifacts.line, 12452);
-  assert.equal(loadData.line, 16583);
+  assert.equal(recovery.line, 12476);
+  assert.equal(brokenArtifacts.line, 12466);
+  assert.equal(loadData.line, 16597);
   // +27 no importHandler (Protecao 093c, 2026-09-26): imageCtx do formulario
   // com addPendingFile/removeImage (buildPendingImage, upload so no Salvar) e
   // remapeamento dos vinculos temporarios no Salvar — entre loadData e o
@@ -709,7 +709,7 @@ test('fluxos criticos sao localizados estaticamente no index.html', () => {
   // âncoras acima): a própria marcação retroativa fica DENTRO do handler de
   // importação (depois do marcador que esta âncora localiza), então não
   // desloca este número — só o que vier antes dele no arquivo desloca.
-  assert.equal(importHandler.line, 22484); // +117 (aviso + clique fora real): aviso 'sair sem salvar?' (confirmDiscardChanges + baseline do openForm) antes do handler
+  assert.equal(importHandler.line, 22498); // +117 (aviso + clique fora real): aviso 'sair sem salvar?' (confirmDiscardChanges + baseline do openForm) antes do handler
 });
 
 test('inventario de chamadas da recuperacao automatica e deterministico', () => {
@@ -1354,7 +1354,7 @@ test('ALTERAÇÃO 076: markSyncDirty() roda ANTES de reconcileBeforePush no Salv
   // certa por dois marcadores únicos e comparamos a ORDEM diretamente na
   // fonte — suficiente pra garantir estaticamente o que este teste protege.
   const startMarker = "document.getElementById('f-save').onclick = async ()=>";
-  const endMarker = 'writeShardedStateSerialized(6000)';
+  const endMarker = 'writeShardedStateSerialized(15000)';
   const start = html.indexOf(startMarker);
   assert.notEqual(start, -1, 'handler de salvar do editor não encontrado');
   const end = html.indexOf(endMarker, start);

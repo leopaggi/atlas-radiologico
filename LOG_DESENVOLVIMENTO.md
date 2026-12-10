@@ -6366,3 +6366,8 @@ proteção de branch ativa desde 06/11).
 
 ## Fusão aprovada — Metástase pleural + Metástases pleurais
 - 5º grupo em APPROVED_CLINICAL_MERGES_091C (`metastases-pleurais`): nome final "Metástases pleurais", notas combinadas (padrão + 4 diferenciais). Quem tem imagem permanece (Metástase pleural). Executa pelo botão "Fusões clínicas aprovadas" (exige backup < 2 h; snapshot antes).
+
+## Sync — aviso vermelho persistente
+- Salvar lesão: tempo-limite da gravação 6 s → 15 s (externo 25 → 30 s).
+- Retry automático a cada 60 s enquanto houver envio pendente (aba visível, sem reconciliação).
+- Clicar no aviso vermelho tenta enviar de novo na hora.
