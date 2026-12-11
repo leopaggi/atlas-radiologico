@@ -12108,7 +12108,7 @@ const APPROVED_CLINICAL_MERGES_091C = [
     ],
     finalNotes:"Padrão: nódulos ou massas pleurais realçantes, por vezes confluentes em espessamento pleural irregular (implantes secundários nodulares ou difusos), frequentemente associados a derrame pleural, em contexto de neoplasia conhecida ou disseminada. O envolvimento da pleura mediastinal e das fissuras reforça a suspeita de malignidade, mas não distingue isoladamente metástase de mesotelioma. Massa pulmonar, adenopatias e lesões metastáticas extrapleurais podem acompanhar o acometimento secundário.\n\nDiferenciais-chave:\nMesotelioma pleural — Tende a formar revestimento pleural circunferencial com extensão fissural e retração do hemitórax, embora esse padrão também possa ocorrer em metástases.\nLinfoma pleural — Espessamento ou massas pleurais associadas a adenopatias e outras manifestações linfoproliferativas.\nEmpiema pleural — Coleção loculada com realce liso das folhas pleurais e sinal da pleura dividida, em vez de implantes sólidos nodulares.\nPlacas pleurais relacionadas ao asbesto — Espessamentos focais de contorno definido, frequentemente calcificados e diafragmáticos, sem derrame ou componente invasivo como características próprias.",
     finalEnTerm:'pleural metastases', dropClassifications:[] },
-  { group:"fibrose-pneumonite-actinica", finalName:"Pneumopatia actínica", preferredKeeperName:"Pneumopatia actínica",
+  { group:"fibrose-pneumonite-actinica", userApprovedImageUnion:true, finalName:"Pneumopatia actínica", preferredKeeperName:"Pneumopatia actínica",
     members:[
       { s:"Tórax", site:"Parênquima pulmonar", name:"Pneumonite actínica", notesSeed:"Padrão: opacidades em vidro fosco e/ou consolidação que respeitam geometricamente o campo de radioterapia, frequentemente ultrapassando limites lobares anatômicos, surgindo tipicamente entre 1 e 6 meses após o tratamento. Diferenciais-chave: pneumonia infecciosa (distribuição broncopulmonar ou lobar que não respeita o campo irradiado e contexto infeccioso); pneumonia em organização induzida por radiação (opacidades migratórias frequentemente fora do campo tratado); progressão tumoral ou linfangite carcinomatosa (nodularidade, massas ou espessamento septal assimétrico sem conformação ao campo de radioterapia)." },
       { s:"Tórax", site:"Parênquima pulmonar", name:"Fibrose actínica pulmonar", notesSeed:"Padrão: alteração fibrótica pulmonar tardia após radioterapia, com perda volumétrica, distorção arquitetural, consolidação ou opacidade fibrótica e bronquiectasias de tração, tipicamente conformando-se ao campo irradiado.\nDiferenciais-chave: Recidiva tumoral (massa ou consolidação progressivamente expansiva, especialmente com crescimento além do padrão esperado de fibrose e perda do contorno linear do campo irradiado); Pneumonite actínica (fase mais precoce, predominantemente inflamatória, com vidro fosco ou consolidação antes da fibrose estabelecida e retração volumétrica); Pneumonia em organização (opacidades migratórias ou multifocais frequentemente fora dos limites do campo irradiado); Infecção pulmonar (consolidações ou nódulos sem conformação ao campo de radioterapia e acompanhados de contexto clínico infeccioso)." }
@@ -12170,13 +12170,19 @@ function planApprovedClinicalMerges091c(st, plan, merges){
     // 091c-b: keeper SÓ por imagem REAL persistida (placeholder/link/img legado não contam).
     const withImages = entries.filter(lesionHasRealImageForMerge);
     let keeper = null;
-    if(withImages.length > 1){
+    if(withImages.length > 1 && g.userApprovedImageUnion){
+      // Decisão EXPLÍCITA do usuário (revisão da lesão): unir as imagens de todos os membros.
+      // O keeper é quem tem mais imagens reais; a execução une images[] sem perda e o ENSAIO
+      // aborta tudo se alguma imagem se perder ou sobrar órfã.
+      keeper = withImages.slice().sort((a,b)=>lesionRealImagesForMerge(b).length - lesionRealImagesForMerge(a).length || String(a.id).localeCompare(String(b.id)))[0];
+      out.keeperReason = 'imagens de todos os membros serão unidas (decisão do usuário)';
+    } else if(withImages.length > 1){
       out.status = 'paused'; out.reason = 'mais_de_um_com_imagem';
       out.imageOwners = withImages.map(e=>({ id: e.id, name: e.name, images: lesionRealImagesForMerge(e).map(im=>({ label: im.label||'', source: im.source||'', sourcePage: im.sourcePage||'', lesionId: im.lesionId||'', lesionName: im.lesionName||'', clinicalContext: !!im.clinicalContext, panels: Array.isArray(im.panels) ? im.panels.length : 0 })) }));
       groups.push(out); continue;
     }
-    if(withImages.length===1){ keeper = withImages[0]; out.keeperReason = 'única com imagem (regra 1)'; }
-    else {
+    if(!keeper && withImages.length===1){ keeper = withImages[0]; out.keeperReason = 'única com imagem (regra 1)'; }
+    else if(!keeper) {
       const score = e => (Array.isArray(e.clinicalCases) ? e.clinicalCases.length : 0) * 1000 + (lesionStudyDataForMerge(e.id, st) ? 100 : 0);
       const best = Math.max(...entries.map(score));
       const tied = entries.filter(e=>score(e)===best);
