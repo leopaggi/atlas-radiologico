@@ -6374,3 +6374,6 @@ proteção de branch ativa desde 06/11).
 
 ## Fusões aprovadas — 4 grupos de duplicadas (revisões do usuário)
 - Pneumonite + Fibrose actínica → "Pneumopatia actínica"; Pneumocistose + Pneumonia por Pneumocystis jirovecii → "Pneumonia por Pneumocystis jirovecii"; Corpo estranho de via aérea + endobrônquico + aspiração pediátrica → "Corpo estranho de via aérea"; Cisto do segundo arco branquial + Cisto branquial de segunda fenda → "Cisto branquial de segunda fenda". Execução pelo botão "Fusões clínicas aprovadas" (backup < 2 h + snapshot).
+
+## Fusão actínica — união de imagens aprovada pelo usuário
+- Regra 2 (mais de um membro com imagem → PAUSADO) continua padrão. Grupo `fibrose-pneumonite-actinica` ganhou `userApprovedImageUnion:true` (decisão do usuário): keeper = quem tem mais imagens reais; imagens unidas; o ENSAIO aborta tudo se alguma imagem se perder ou ficar órfã.
