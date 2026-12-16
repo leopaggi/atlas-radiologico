@@ -6377,3 +6377,6 @@ proteção de branch ativa desde 06/11).
 
 ## Fusão actínica — união de imagens aprovada pelo usuário
 - Regra 2 (mais de um membro com imagem → PAUSADO) continua padrão. Grupo `fibrose-pneumonite-actinica` ganhou `userApprovedImageUnion:true` (decisão do usuário): keeper = quem tem mais imagens reais; imagens unidas; o ENSAIO aborta tudo se alguma imagem se perder ou ficar órfã.
+
+## Busca de lesões sem acentos
+- A busca (nome, notas, tags e tags clínicas) ignora acentos e maiúsculas: "acinica" acha "actínica". Helper `searchFold` + `entryMatchesSearch` nos 3 pontos de filtragem.
