@@ -11412,6 +11412,12 @@ let activeTags = new Set();
 let activeClinicalTags = new Set(); // filtro por tags clínicas (AND com as tags de radiologia)
 let clinicalPanelOpen = false;   // painel de tags clínicas: oculto por padrão, não persiste
 const entryClinicalTags = e => Array.isArray(e && e.clinicalTags) ? e.clinicalTags : [];
+/* Busca sem acento e sem diferença de maiúsculas: "acinica" acha "actínica", "coracao" acha "coração". */
+function searchFold(v){ return String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function entryMatchesSearch(e, q){
+  const has = t => searchFold(t).includes(q);
+  return has(e.name) || has(e.notes) || (e.tags || []).some(has) || entryClinicalTags(e).some(has);
+}
 let searchTerm = '';
 let editingId = null;
 let reviewFilter = null; // null = todas, 0/1/2 = filtra por status
@@ -17279,8 +17285,8 @@ const NO_IMG_TAG = '🚫 sem imagens';
 function filteredEntries(){
   let list = scopedEntries();
   if(searchTerm.trim()){
-    const q = searchTerm.trim().toLowerCase();
-    list = list.filter(e=> e.name.toLowerCase().includes(q) || (e.notes||'').toLowerCase().includes(q) || e.tags.some(t=>t.toLowerCase().includes(q)) || entryClinicalTags(e).some(t=>t.toLowerCase().includes(q)));
+    const q = searchFold(searchTerm.trim());
+    list = list.filter(e=> entryMatchesSearch(e, q));
   }
   if(activeTags.has(IMG_TAG)){
     list = list.filter(e=> hasEntryImgs(e));
@@ -17362,8 +17368,8 @@ function renderTagbar(){
   const base = (()=>{
     let list = scopedEntries();
     if(searchTerm.trim()){
-      const q=searchTerm.trim().toLowerCase();
-      list = list.filter(e=> e.name.toLowerCase().includes(q) || (e.notes||'').toLowerCase().includes(q) || e.tags.some(t=>t.toLowerCase().includes(q)) || entryClinicalTags(e).some(t=>t.toLowerCase().includes(q)));
+      const q=searchFold(searchTerm.trim());
+      list = list.filter(e=> entryMatchesSearch(e, q));
     }
     return list;
   })();
@@ -17430,8 +17436,8 @@ function renderClinicalTagbar(){
   bar.appendChild(label);
   let base = scopedEntries();
   if(searchTerm.trim()){
-    const q = searchTerm.trim().toLowerCase();
-    base = base.filter(e=> e.name.toLowerCase().includes(q) || (e.notes||'').toLowerCase().includes(q) || e.tags.some(t=>t.toLowerCase().includes(q)) || entryClinicalTags(e).some(t=>t.toLowerCase().includes(q)));
+    const q = searchFold(searchTerm.trim());
+    base = base.filter(e=> entryMatchesSearch(e, q));
   }
   const counts = {};
   base.forEach(e=> entryClinicalTags(e).forEach(t=> counts[t]=(counts[t]||0)+1 ));
